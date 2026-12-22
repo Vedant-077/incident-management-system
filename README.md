@@ -1,88 +1,150 @@
-# Pulsedesk Incident Management
+# IncidentHub
 
-A MERN incident management app with a React and Vite client, an Express API, MongoDB storage, and JWT authentication.
+IncidentHub is a MERN incident management app for reporting incidents, tracking their status, and coordinating ownership from a shared dashboard. It includes a React and Vite frontend, an Express API, MongoDB persistence, and JWT authentication.
+
+## Live deployment
+
+- **Application:** [incident-management-frontend-iota.vercel.app](https://incident-management-frontend-iota.vercel.app)
+- **API health:** [incidenthub-backend.vercel.app/api/health](https://incidenthub-backend.vercel.app/api/health)
 
 ## Features
 
-- Register and sign in with JWT sessions
-- Create, view, and update incidents
-- Filter incidents by status, severity, and category; search visible incidents by title, details, or assignee
-- Track incident status changes with an actor and timestamp
-- Allow signed-in users to update incidents while restricting deletion to the creator
-- View paginated incident lists and dashboard counts
+- Register and sign in with bcrypt-hashed passwords and seven-day JWTs.
+- Create, view, update, and delete incidents. Signed-in users can view and update incidents; only the creator can delete one.
+- Track severity, category, assignee, status, and status-change history.
+- Filter incidents by status, severity, and category, and paginate the queue.
+- View dashboard counts for all, open, in-progress, resolved, and critical incidents.
+- Search the currently loaded incident page by title, details, or assignee.
+- Validate API input and protect routes with authentication middleware.
 
-## Requirements
+## Tech stack
+
+| Area | Tools |
+| --- | --- |
+| Frontend | React, Vite, Tailwind CSS |
+| Backend | Node.js, Express |
+| Database | MongoDB with Mongoose |
+| Authentication | JWT, bcryptjs |
+| API protection | Helmet, CORS, express-rate-limit |
+| Backend checks | Node.js test runner, Supertest |
+
+## Architecture
+
+```mermaid
+flowchart LR
+  Browser[React + Vite client] -->|VITE_API_URL| API[Express API on Vercel]
+  API --> Auth[JWT authentication]
+  API --> DB[(MongoDB Atlas)]
+  Auth --> API
+```
+
+The Express app is exported separately from the local development listener. Vercel runs the app as a serverless function; local development uses `server/src/localServer.js`.
+
+## Repository layout
+
+```text
+client/
+  public/
+  src/
+    App.jsx
+    App.css
+    index.css
+  package.json
+  vite.config.js
+server/
+  src/
+    config/
+    controllers/
+    middleware/
+    models/
+    routes/
+    app.js
+    server.js
+    localServer.js
+  test/
+  package.json
+refer-imgs/
+```
+
+## Setup
+
+### Requirements
 
 - Node.js and npm
 - MongoDB, local or hosted
 
-## Vercel deployment
+### Install dependencies
 
-Deploy this repository as two Vercel projects. Set the frontend project root directory to `client` and the backend project root directory to `server`. The client uses `VITE_API_URL` for the deployed API base URL ending in `/api`. Configure `MONGODB_URI`, `JWT_SECRET`, and `CLIENT_URL` in the backend project's Vercel environment settings. See [client deployment notes](client/README.md) and [server deployment notes](server/README.md) for details. Never commit `.env` files or real credentials.
-
-## Setup
-
-Install dependencies in both app folders:
+From the repository root:
 
 ```sh
-cd server
-npm install
-cd ../client
-npm install
+npm --prefix server install
+npm --prefix client install
 ```
 
-Create `server/.env` with:
+### Environment variables
 
-```env
-MONGODB_URI=mongodb://127.0.0.1:27017/pulsedesk
-JWT_SECRET=replace-with-a-random-secret-at-least-32-characters-long
-PORT=5000
-CLIENT_URL=http://localhost:5173
-```
+Copy `server/.env.example` to `server/.env` and `client/.env.example` to `client/.env` for local development.
 
-For the client, copy `client/.env.example` to `client/.env` and set `VITE_API_URL` if the API is not available at its default URL.
+| Variable | Used by | Purpose |
+| --- | --- | --- |
+| `MONGODB_URI` | Backend | MongoDB connection string |
+| `JWT_SECRET` | Backend | Private signing secret, at least 32 characters |
+| `CLIENT_URL` | Backend | Allowed frontend origin for CORS |
+| `PORT` | Backend | Local API port; defaults to `5000` |
+| `VITE_API_URL` | Frontend | API base URL ending in `/api` |
 
-Start the API and client in separate terminals:
+Never commit real `.env` files or credentials. The frontend API URL is public and is embedded in its production bundle.
+
+### Run locally
+
+Start the API and client in separate terminals from the repository root:
 
 ```sh
-cd server
-npm run dev
+npm --prefix server run dev
 ```
 
 ```sh
-cd client
-npm run dev
+npm --prefix client run dev
 ```
 
-Open the Vite URL printed by the client. Register an account to begin. Keep real environment files and secrets out of version control.
+The API defaults to `http://localhost:5000` and Vite prints the client URL when it starts.
 
 ## API
 
-The API base path is `/api`.
+The backend serves its application API under `/api`.
 
-| Method | Endpoint | Description |
-| --- | --- | --- |
-| POST | `/auth/register` | Create an account |
-| POST | `/auth/login` | Sign in |
-| GET | `/incidents` | List and filter incidents |
-| POST | `/incidents` | Create an incident |
-| PATCH | `/incidents/:id` | Update an incident |
-| DELETE | `/incidents/:id` | Delete an incident created by the signed-in user |
-| GET | `/health` | Check API health |
+| Method | Endpoint | Authentication | Description |
+| --- | --- | --- | --- |
+| GET | `/` | No | API liveness check |
+| GET | `/api/health` | No | API and database health |
+| POST | `/api/auth/register` | No | Register an account |
+| POST | `/api/auth/login` | No | Sign in and receive a JWT |
+| GET | `/api/incidents` | Yes | List incidents, pagination, and dashboard counts |
+| POST | `/api/incidents` | Yes | Create an incident |
+| PATCH | `/api/incidents/:id` | Yes | Update an incident |
+| DELETE | `/api/incidents/:id` | Yes | Delete an incident created by the signed-in user |
 
-Incident endpoints require an `Authorization: Bearer <token>` header. All authenticated users can view and update incidents; only the incident creator can delete one.
-
-List filters include `page`, `limit`, `status`, `severity`, and `category`. Example:
+Incident requests use `Authorization: Bearer <token>`. List filters include `page`, `limit`, `status`, `severity`, and `category`:
 
 ```text
 GET /api/incidents?page=1&limit=20&status=open&severity=critical&category=Database
 ```
 
-## Tests
+## Vercel deployment
 
-Run the server API tests with:
+Deploy this GitHub repository as two Vercel projects:
+
+1. **Frontend:** set the project root directory to `client`. Use `npm run build` and `dist` as the output directory. Set `VITE_API_URL` to the backend URL ending in `/api`.
+2. **Backend:** set the project root directory to `server`. Configure `MONGODB_URI`, `JWT_SECRET`, and `CLIENT_URL` in Vercel’s environment settings.
+
+Set `CLIENT_URL` to the frontend’s exact origin, including `https://` and without a trailing path. Redeploy after changing environment variables. Never place database credentials or JWT secrets in frontend variables.
+
+## Checks
+
+Run the backend API tests and build the frontend with:
 
 ```sh
-cd server
-npm test
+npm --prefix server test
+npm --prefix client run build
 ```
