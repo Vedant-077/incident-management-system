@@ -140,7 +140,7 @@ Deploy this GitHub repository as two Vercel projects:
 
 Set `CLIENT_URL` to the frontend’s exact origin, including `https://` and without a trailing path. Redeploy after changing environment variables. Never place database credentials or JWT secrets in frontend variables.
 
-## Checks
+## Testing
 
 Run the backend API tests and build the frontend with:
 
