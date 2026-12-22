@@ -16,6 +16,10 @@ A MERN incident management app with a React and Vite client, an Express API, Mon
 - Node.js and npm
 - MongoDB, local or hosted
 
+## Vercel deployment
+
+Deploy this repository as two Vercel projects. Set the frontend project root directory to `client` and the backend project root directory to `server`. The client uses `VITE_API_URL` for the deployed API base URL ending in `/api`. Configure `MONGODB_URI`, `JWT_SECRET`, and `CLIENT_URL` in the backend project's Vercel environment settings. See [client deployment notes](client/README.md) and [server deployment notes](server/README.md) for details. Never commit `.env` files or real credentials.
+
 ## Setup
 
 Install dependencies in both app folders:

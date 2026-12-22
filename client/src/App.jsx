@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 
-const API = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
+const configuredApi = import.meta.env.VITE_API_URL?.trim().replace(/\/+$/, '')
+const API = configuredApi || (import.meta.env.DEV ? 'http://localhost:5000/api' : null)
 const statuses = ['open', 'in_progress', 'resolved']
 const severities = ['low', 'medium', 'high', 'critical']
 const categories = ['Server', 'Database', 'Network', 'Application']
 const emptyForm = { title: '', description: '', severity: 'medium', category: 'Application', assignedTo: '' }
 
 async function request(path, { token, ...options } = {}) {
+  if (!API) throw new Error('The API URL is not configured. Set VITE_API_URL for this deployment.')
   const response = await fetch(`${API}${path}`, { ...options, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...options.headers } })
   if (!response.ok) {
     const body = await response.json().catch(() => ({}))

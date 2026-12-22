@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { beforeEach, test } from 'node:test';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import mongoose from 'mongoose';
 import supertest from 'supertest';
 
 process.env.JWT_SECRET = 'api-test-secret-with-at-least-32-characters-long';
 process.env.CLIENT_URL = 'http://localhost:5173';
+process.env.MONGODB_URI = 'mongodb://127.0.0.1:27017/api-test';
 
 const [{ default: app }, { default: User }, { default: Incident }] = await Promise.all([
   import('../src/app.js'), import('../src/models/User.js'), import('../src/models/Incident.js'),
@@ -14,6 +16,24 @@ const api = supertest(app);
 const userA = '64b000000000000000000001';
 const userB = '64b000000000000000000002';
 const tokenFor = (id) => jwt.sign({ sub: id }, process.env.JWT_SECRET);
+
+beforeEach((t) => {
+  t.mock.method(mongoose, 'connect', async () => mongoose);
+  t.mock.method(User, 'createIndexes', async () => []);
+  t.mock.method(Incident, 'createIndexes', async () => []);
+});
+
+test('root health check returns the service message and CORS allows the configured origin', async () => {
+  const health = await api.get('/');
+  assert.equal(health.status, 200);
+  assert.deepEqual(health.body, { message: 'IncidentHub API is running' });
+
+  const preflight = await api.options('/api/auth/login')
+    .set('Origin', process.env.CLIENT_URL)
+    .set('Access-Control-Request-Method', 'POST');
+  assert.equal(preflight.status, 204);
+  assert.equal(preflight.headers['access-control-allow-origin'], process.env.CLIENT_URL);
+});
 
 test('registration hashes passwords and login returns a JWT; invalid credentials are rejected', async (t) => {
   let storedUser;

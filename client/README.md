@@ -1,16 +1,17 @@
-# React + Vite
+# IncidentHub frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React and Vite frontend for the IncidentHub application.
 
-Currently, two official plugins are available:
+## Local development
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+From this directory, run `npm install`, copy `.env.example` to `.env`, and set `VITE_API_URL` to the API base URL. The example uses `http://localhost:5000/api` for local development.
 
-## React Compiler
+```sh
+npm run dev
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Deploy to Vercel
 
-## Expanding the Oxlint configuration
+Create a Vercel project connected to the repository and set its **Root Directory** to `client`. Vercel detects Vite; use `npm run build` as the build command and `dist` as the output directory if they are not detected automatically.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+Set the `VITE_API_URL` environment variable for Production and Preview to the deployed backend URL ending in `/api`. This value is public and is compiled into the frontend bundle; do not put credentials in it. Redeploy after changing it.
