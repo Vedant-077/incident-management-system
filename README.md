@@ -131,6 +131,24 @@ Incident requests use `Authorization: Bearer <token>`. List filters include `pag
 GET /api/incidents?page=1&limit=20&status=open&severity=critical&category=Database
 ```
 
+## Screenshots
+
+### Xerocode session
+
+![Xerocode session](refer-imgs/xerocode1.png)
+
+### Zerocode project view
+
+![Zerocode project view](refer-imgs/zerocode3.png)
+
+### Incident dashboard
+
+![Incident dashboard](refer-imgs/dashboard.png)
+
+### Incident queue
+
+![Incident queue](refer-imgs/incident-queue.png)
+
 ## Vercel deployment
 
 Deploy this GitHub repository as two Vercel projects:
