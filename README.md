@@ -2,6 +2,21 @@
 
 IncidentHub is a MERN incident management app for reporting incidents, tracking their status, and coordinating ownership from a shared dashboard. It includes a React and Vite frontend, an Express API, MongoDB persistence, and JWT authentication.
 
+It's a digital complaint register for technical problems. It records what's broken, how serious it is, who is fixing it and whether it's fixed.
+
+Example: Your college website stops showing exam results.
+
+Someone reports "Result page not opening" and marks it Critical.
+It's assigned to a technician, and the status becomes In Progress.
+After the fix, it becomes Resolved.
+If it happens again, the old record is there to check.
+
+Where it can be used
+
+IT companies: website, server or app failures.
+Colleges: lab computers, Wi-Fi or portal problems.
+Offices: printer, network or login issues.
+
 ## Live deployment
 
 - **Application:** [incident-management-frontend-iota.vercel.app](https://incident-management-frontend-iota.vercel.app)
