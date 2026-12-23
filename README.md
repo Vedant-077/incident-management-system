@@ -1,4 +1,4 @@
-# IncidentHub
+# PulseDesk-Incident Management System
 
 IncidentHub is a MERN incident management app for reporting incidents, tracking their status, and coordinating ownership from a shared dashboard. It includes a React and Vite frontend, an Express API, MongoDB persistence, and JWT authentication.
 
