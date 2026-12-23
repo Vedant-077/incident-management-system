@@ -17,9 +17,9 @@ IT companies: website, server or app failures.
 Colleges: lab computers, Wi-Fi or portal problems.
 Offices: printer, network or login issues.
 
-## Live deployment
+##  deployment
 
-- **Application:** [incident-management-frontend-iota.vercel.app](https://incident-management-frontend-iota.vercel.app)
+- **Live Demo:** [incident-management-frontend-iota.vercel.app](https://incident-management-frontend-iota.vercel.app)
 - **API health:** [incidenthub-backend.vercel.app/api/health](https://incidenthub-backend.vercel.app/api/health)
 
 ## Features
